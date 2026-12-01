@@ -1,2 +1,2 @@
 [files]
-extend-exclude = ["test/network/*.csv"]
+extend-exclude = ["test/network/*.csv", "compare/UCLCHEM"]

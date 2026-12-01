@@ -63,16 +63,16 @@ end
 end
 
 function get_pmap(
-    species::AbstractVector{SpeciesInfo},
-    reactions::AbstractVector{ReactionInfo},
+    species_list::AbstractVector{SpeciesInfo},
+    reactions_list::AbstractVector{ReactionInfo},
     ps::PhysicsState,
 )
     return [
-        :α => [r.α for r in reactions],
-        :β => [r.β for r in reactions],
-        :γ => [r.γ for r in reactions],
-        :E_bind => [s.E_bind for s in species],
-        :E_diff => [s.E_diff for s in species],
+        :α => [r.α for r in reactions_list],
+        :β => [r.β for r in reactions_list],
+        :γ => [r.γ for r in reactions_list],
+        :E_bind => [s.E_bind for s in species_list],
+        :E_diff => [s.E_diff for s in species_list],
         :A_V => ps.A_V,
         :T_gas => ps.T_gas,
         :T_dust => ps.T_dust,
@@ -86,8 +86,8 @@ end
 
 function create_odeproblem(
     system::ReactionSystem,
-    species::AbstractVector{SpeciesInfo},
-    reactions::AbstractVector{ReactionInfo},
+    species_list::AbstractVector{SpeciesInfo},
+    reactions_list::AbstractVector{ReactionInfo},
     physics_state::PhysicsState;
     u0 = create_initial_conditions(species(system)),
     tspan = (0, 1.0e6 * SECONDS_PER_YEAR),
@@ -96,7 +96,7 @@ function create_odeproblem(
     @debug "Creating ODEFunction from ReactionSystem"
     ode_sys = complete(ode_model(system))
 
-    pm = get_pmap(species, reactions, physics_state)
+    pm = get_pmap(species_list, reactions_list, physics_state)
     pmap = Dict(getproperty(system, k) => v for (k, v) in pm)
 
     @debug "Creating ODEProblem"
@@ -121,8 +121,8 @@ function simulate(
 )::ODESolution
     sol = solve(oprob, solver;
         saveat = save_timepoints,
-        abstol = 1.0e-25,
-        reltol = 1.0e-15,
+        abstol = 1.0e-20,
+        reltol = 1.0e-10,
         # callback = PositiveDomain(),
     )
     return sol
