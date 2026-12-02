@@ -45,11 +45,13 @@ function create_initial_conditions(species_symbols)
         initial_conditions[by_name[element]] = abundance
     end
 
-    initial_conditions[by_name["E-"]] = sum(
-        initial_conditions[symbol]
-        for (name, symbol) in pairs(by_name)
-        if is_positive_ion(name)
-    )
+    if haskey(by_name, "E-")
+        initial_conditions[by_name["E-"]] = sum(
+            initial_conditions[symbol]
+            for (name, symbol) in pairs(by_name)
+            if is_positive_ion(name);init = 0.0
+        )
+    end
     return initial_conditions
 end
 
@@ -63,44 +65,55 @@ end
 end
 
 function get_pmap(
-    species_list::AbstractVector{SpeciesInfo},
-    reactions_list::AbstractVector{ReactionInfo},
-    ps::PhysicsState,
+    system::ReactionSystem;
+    species_list::Union{AbstractVector{SpeciesInfo}, Missing} = missing,
+    reactions_list::Union{AbstractVector{ReactionInfo}, Missing} = missing,
+    ps::Union{PhysicsState, Missing} = missing,
+    initial_conditions = missing,
 )
-    return [
-        :α => [r.α for r in reactions_list],
-        :β => [r.β for r in reactions_list],
-        :γ => [r.γ for r in reactions_list],
-        :E_bind => [s.E_bind for s in species_list],
-        :E_diff => [s.E_diff for s in species_list],
-        :A_V => ps.A_V,
-        :T_gas => ps.T_gas,
-        :T_dust => ps.T_dust,
-        :n_H => ps.n_H,
-        :radfield => ps.radfield,
-        :ζ => ps.ζ * ζ_0,
-        :ω_dust => 0.5,
-        :freeze_factor => 0.0,
-    ]
+    @warn "THIS FUNCTION IS NOT TESTED. PROBABLY WRONG IF SPECIES OR REACTIONS ARE REMOVED FROM `system`, BECAUSE IT CREATES ARRAYS OF THE FULL LENGTH OF `species_list` OR `reactions_list`."
+    pm = []
+    if !ismissing(reactions_list)
+        append!(
+            pm,
+            [
+                :α => [r.α for r in reactions_list],
+                :β => [r.β for r in reactions_list],
+                :γ => [r.γ for r in reactions_list],
+            ],
+        )
+    end
+    if !ismissing(species_list)
+        append!(
+            pm,
+            [
+                :E_bind => [s.E_bind for s in species_list],
+                :E_diff => [s.E_diff for s in species_list],
+            ],
+        )
+    end
+    if !ismissing(ps)
+        append!(pm, [Symbol(name) => getfield(ps, name) for name in fieldnames(typeof(ps))])
+    end
+
+    pmap = Dict(getproperty(system, k) => v for (k, v) in pm)
+    if !ismissing(initial_conditions)
+        merge!(pmap, initial_conditions)
+    end
+    return pmap
 end
 
 function create_odeproblem(
-    system::ReactionSystem,
-    species_list::AbstractVector{SpeciesInfo},
-    reactions_list::AbstractVector{ReactionInfo},
-    physics_state::PhysicsState;
-    u0 = create_initial_conditions(species(system)),
+    system::ReactionSystem;
+    pmap = [],
     tspan = (0, 1.0e6 * SECONDS_PER_YEAR),
     kwargs...,
 )::ODEProblem
     @debug "Creating ODEFunction from ReactionSystem"
     ode_sys = complete(ode_model(system))
 
-    pm = get_pmap(species_list, reactions_list, physics_state)
-    pmap = Dict(getproperty(system, k) => v for (k, v) in pm)
-
     @debug "Creating ODEProblem"
-    return ODEProblem(ode_sys, merge(u0, pmap), tspan; kwargs)
+    return ODEProblem(ode_sys, pmap, tspan; kwargs...)
 end
 
 const DEFAULT_SAVE_T_COUNT = 100

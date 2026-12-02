@@ -155,14 +155,14 @@ function create_reaction_system(
         γ[1:num_reactions] = [r.γ for r in reactions_list]
         E_bind[1:num_species] = [s.E_bind for s in species_list]
         E_diff[1:num_species] = [s.E_diff for s in species_list]
-        A_V
-        T_gas
-        T_dust
-        n_H
-        radfield
-        ζ
-        ω_dust
-        freeze_factor
+        A_V = 1.0
+        T_gas = 10.0
+        T_dust = 10.0
+        n_H = 1.0e4
+        radfield = 1.0
+        ζ = 1.0
+        freeze_factor = 1.0
+        ω_dust = DEFAULT_ω_DUST
     end
     P = NamedTuple(Symbolics.getname(p) => p for p in ps)
 
@@ -184,8 +184,17 @@ function create_reaction_system(
     )
     @debug "Initialized $(length(rxs)) symbolic reactions."
 
-    @named network = ReactionSystem(rxs, t, species_symbols, collect(values(P)))
-
+    @named network = ReactionSystem(
+        rxs,
+        t,
+        species_symbols,
+        ps;
+        initial_conditions = create_initial_conditions(species_symbols),
+        combinatoric_ratelaws = false,
+    )
     @debug "Initialized reaction system has $(numspecies(network)) species, $(numreactions(network)) reactions and $(numparams(network)) parameters"
-    return complete(network)
+    @debug "Completing network"
+    network = complete(network)
+
+    return network
 end

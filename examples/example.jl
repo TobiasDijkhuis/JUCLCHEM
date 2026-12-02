@@ -4,8 +4,8 @@ using JUCLCHEM:
     create_reaction_system,
     create_odeproblem,
     simulate,
-    create_initial_conditions,
     PhysicsState,
+    get_pmap,
     SECONDS_PER_YEAR
 using Plots
 using Catalyst
@@ -18,9 +18,6 @@ reactions_list = read_reaction_file(reactions_path)
 
 system = create_reaction_system(species_list, reactions_list)
 
-species_symbols = Catalyst.species(system)
-u0 = create_initial_conditions(species_symbols)
-
 ps = PhysicsState(
     T_dust = 10.0,
     T_gas = 10.0,
@@ -29,7 +26,8 @@ ps = PhysicsState(
     radfield = 1.0,
     ζ = 1.0,
 )
-odeprob = create_odeproblem(system, species_list, reactions_list, ps, u0)
+pmap = get_pmap(system, ps = ps)
+odeprob = create_odeproblem(system; pmap = pmap)
 
 sol = simulate(odeprob)
 

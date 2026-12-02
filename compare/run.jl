@@ -5,10 +5,12 @@ using JUCLCHEM:
     create_odeproblem,
     PhysicsState,
     SECONDS_PER_YEAR,
+    get_pmap,
     simulate
 using PythonCall: pyimport, pyconvert
 using OrdinaryDiffEq
 using Plots
+using Catalyst: species
 
 uclchem = pyimport("uclchem")
 
@@ -31,13 +33,8 @@ physics_state = PhysicsState(
     ζ = 1,
     radfield = 1,
 )
-odeproblem = create_odeproblem(
-    system,
-    species_list,
-    reactions_list,
-    physics_state,
-    tspan = (0, 1.0e6 * SECONDS_PER_YEAR),
-)
+pmap = get_pmap(system, ps = physics_state)
+odeproblem = create_odeproblem(system; pmap = pmap, tspan = (0, 1.0e6 * SECONDS_PER_YEAR))
 sol = simulate(odeproblem)
 
 model = uclchem.model.Cloud(
@@ -81,3 +78,10 @@ for (idx, spec) in enumerate(species_plot)
     )
 end
 display(p)
+
+for spec in species(system)
+    juclchem_abund = sol(1.0e6 * SECONDS_PER_YEAR, idxs = spec)
+    uclchem_abund = abundances[string[spec]].iloc[-1]
+    ratio = juclchem_abund / uclchem_abund
+    println(spec, juclchem_abund, uclchem_abund, ratio)
+end

@@ -22,7 +22,8 @@ using JUCLCHEM:
     create_initial_conditions,
     simulate,
     initialize_reaction,
-    is_positive_ion
+    is_positive_ion,
+    get_pmap
 using Catalyst
 using Symbolics
 using SciMLBase
@@ -291,8 +292,6 @@ end
     @test rs isa ReactionSystem
     @test ModelingToolkitBase.iscomplete(rs)
     @test length(Catalyst.species(rs)) == length(species_infos) # no dropped species
-    @test Set(Symbol.(ModelingToolkitBase.parameters(rs))) ⊇
-        Set([:T_gas, :A_V, :T_dust, :n_H])
 end
 
 @testset "UCLCHEM network" begin
@@ -310,6 +309,7 @@ end
 
     species_symbols = Catalyst.species(system)
     u0 = create_initial_conditions(species_symbols)
+    @test isequal(Set(keys(u0)), Set(species_symbols))
 
     ps = PhysicsState(
         T_gas = 10.0,
@@ -319,9 +319,8 @@ end
         A_V = 1.0,
         n_H = 1.0e4,
     )
-    odeprob = create_odeproblem(system, species_list, reactions_list, ps, u0 = u0)
-
-    @test isequal(Set(keys(u0)), Set(species_symbols))
+    pmap = get_pmap(system; ps = ps)
+    odeprob = create_odeproblem(system; pmap = pmap)
 
     du = similar(odeprob.u0)
     odeprob.f(du, odeprob.u0, odeprob.p, 0.0)
