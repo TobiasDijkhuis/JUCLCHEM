@@ -1,6 +1,6 @@
 repos:
   - repo: https://github.com/crate-ci/typos
-    rev: v1.52.2
+    rev: v1.53.0
     hooks:
       - id: typos
         name: "check spelling errors"
@@ -8,7 +8,7 @@ repos:
         args: []
         pass_filenames: false
   - repo: https://github.com/jolars/fatou-pre-commit
-    rev: v0.27.0
+    rev: v0.28.0
     hooks:
     - id: fatou-lint
     - id: fatou-format
