@@ -1,18 +1,18 @@
 using BenchmarkTools
 using JUCLCHEM:
-    SpeciesInfo,
-    ReactionInfo,
+    PhysicsState,
     REACTION_TYPE_LOOKUP,
-    create_reaction_system,
-    create_odeproblem,
-    simulate,
+    ReactionInfo,
+    SpeciesInfo,
     create_initial_conditions,
-    read_species_file,
+    create_odeproblem,
+    create_reaction_system,
     read_reaction_file,
-    PhysicsState
+    read_species_file,
+    simulate
 using Catalyst
 using OrdinaryDiffEq: Rodas5P
-using OrdinaryDiffEqBDF: QNDF, FBDF
+using OrdinaryDiffEqBDF: FBDF, QNDF
 using Sundials: CVODE_BDF
 using ODEInterfaceDiffEq: radau
 
