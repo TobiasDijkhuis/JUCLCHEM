@@ -1,12 +1,12 @@
 using JUCLCHEM:
-    read_species_file,
-    read_reaction_file,
-    create_reaction_system,
-    create_odeproblem,
-    simulate,
     PhysicsState,
+    SECONDS_PER_YEAR,
+    create_odeproblem,
+    create_reaction_system,
     get_pmap,
-    SECONDS_PER_YEAR
+    read_reaction_file,
+    read_species_file,
+    simulate
 using Plots
 using Catalyst
 
