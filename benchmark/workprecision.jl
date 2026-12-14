@@ -1,20 +1,20 @@
 using DiffEqDevTools
 using JUCLCHEM:
-    create_reaction_system,
-    create_odeproblem,
+    PhysicsState,
     create_initial_conditions,
-    read_species_file,
+    create_odeproblem,
+    create_reaction_system,
     read_reaction_file,
-    PhysicsState
+    read_species_file
 using Catalyst
 using OrdinaryDiffEq: Rodas5P
-using OrdinaryDiffEqBDF: QNDF, FBDF, NordsieckBDF
+using OrdinaryDiffEqBDF: FBDF, NordsieckBDF, QNDF
 using OrdinaryDiffEqRosenbrock: Rodas4P
 using Sundials: CVODE_BDF
-using ODEInterfaceDiffEq: radau, ddebdf
+using ODEInterfaceDiffEq: ddebdf, radau
 using OrdinaryDiffEqExtrapolation:
-    ImplicitEulerExtrapolation,
-    ImplicitEulerBarycentricExtrapolation
+    ImplicitEulerBarycentricExtrapolation,
+    ImplicitEulerExtrapolation
 using Plots
 
 network_path = joinpath((@__DIR__), "..", "test", "network")
