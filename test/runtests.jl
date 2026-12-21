@@ -1,29 +1,29 @@
-using Test: @test, @testset, @test_throws
+using Test: @test, @test_throws, @testset
 using JUCLCHEM:
-    get_pure_reactants,
-    ReactionInfo,
+    BULKSWAP,
+    CRP,
+    LH,
+    PHOTON,
     PhysicsState,
+    REACTION_TYPE_LOOKUP,
+    ReactionInfo,
     SpeciesInfo,
     TWOBODY,
-    PHOTON,
-    BULKSWAP,
-    LH,
-    CRP,
     _get_reaction_type,
     create_catalyst_reaction,
-    get_twobody_rate_constant,
-    get_crp_photo_rate_constant,
-    REACTION_TYPE_LOOKUP,
-    get_symbolic_rate,
-    create_reaction_system,
-    read_species_file,
-    read_reaction_file,
-    create_odeproblem,
     create_initial_conditions,
-    simulate,
+    create_odeproblem,
+    create_reaction_system,
+    get_crp_photo_rate_constant,
+    get_pmap,
+    get_pure_reactants,
+    get_symbolic_rate,
+    get_twobody_rate_constant,
     initialize_reaction,
     is_positive_ion,
-    get_pmap
+    read_reaction_file,
+    read_species_file,
+    simulate
 using Catalyst
 using Symbolics
 using SciMLBase
